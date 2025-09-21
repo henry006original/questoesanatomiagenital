@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Anatomia Genital Feminina - Residência Médica</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .resultado-final {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-left: 5px solid #667eea;
+            min-width: 200px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .resultado-final h4 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        .progresso {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .stats {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .stats h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e3f2fd 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s ease;
+        }
+        .stat-item:hover {
+            transform: translateY(-2px);
+        }
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .questao {
+            background: white;
+            margin: 25px 0;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        .questao:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+        .questao h3 {
+            color: #667eea;
+            margin-top: 0;
+            font-size: 1.4em;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .questao p strong {
+            color: #333;
+            font-size: 1.1em;
+        }
+        .alternativas {
+            margin: 25px 0;
+            padding-left: 0;
+        }
+        .alternativa {
+            margin: 10px 0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+            font-weight: 500;
+        }
+        .alternativa:hover {
+            background-color: #f0f4ff;
+            border-color: #667eea;
+            transform: translateX(8px);
+        }
+        .alternativa.selected {
+            font-weight: bold;
+        }
+        .alternativa.correta {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            transform: translateX(0) !important;
+        }
+        .alternativa.incorreta {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+            transform: translateX(0) !important;
+        }
+        .alternativa.correta::before {
+            content: "✓ ";
+            font-weight: bold;
+            color: #28a745;
+            font-size: 1.2em;
+        }
+        .alternativa.incorreta::before {
+            content: "✗ ";
+            font-weight: bold;
+            color: #dc3545;
+            font-size: 1.2em;
+        }
+        .resposta {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f5e8 100%);
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s ease;
+        }
+        .resposta.mostrar {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .resposta p:first-child {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .footer h2 {
+            margin: 0;
+            font-size: 2em;
+        }
+        .footer p {
+            margin: 10px 0;
+            opacity: 0.9;
+        }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header h1 { font-size: 2.2em; }
+            .questao { padding: 20px; }
+            .resultado-final {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 20px 0;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌸 Anatomia Genital Feminina</h1>
+        <p>Simulado Completo - Residência Médica</p>
+        <p>Baseado na Aula da Prof. Ana Carolina S. Chuery - 5º Semestre</p>
+    </div>
+
+    <div class="resultado-final">
+        <h4>📊 Seu Progresso</h4>
+        <div class="progresso">
+            <div id="acertos">Acertos: 0</div>
+            <div id="total">Total: 0/20</div>
+            <div id="percentual">0%</div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <h3>📊 Distribuição das 20 Questões</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">4</div>
+                <div>Ovários</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div>Tubas Uterinas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4</div>
+                <div>Útero e Colo</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div>Vagina</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div>Vascularização</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div>Inervação/Músculos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUESTÕES SOBRE OVÁRIOS (4 questões) -->
+
+    <div class="questao" data-questao="1" data-resposta="b">
+        <h3>Questão 1</h3>
+        <p><strong>Quais as dimensões normais dos ovários em mulheres adultas em idade reprodutiva?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) 1-2cm comprimento, 1cm largura, 0,5cm espessura</div>
+            <div class="alternativa" data-alternativa="b">b) 2-4cm comprimento, 2cm largura, 1,5cm espessura</div>
+            <div class="alternativa" data-alternativa="c">c) 3-5cm comprimento, 3cm largura, 2cm espessura</div>
+            <div class="alternativa" data-alternativa="d">d) 4-6cm comprimento, 3cm largura, 2,5cm espessura</div>
+            <div class="alternativa" data-alternativa="e">e) 5-7cm comprimento, 4cm largura, 3cm espessura</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: b</strong></p>
+            <p><strong>Explicação:</strong> Segundo o material, os ovários em mulheres adultas em idade reprodutiva apresentam 2-4cm de comprimento, 2cm de largura, 1,5cm de espessura, pesando entre 15 a 20 gramas.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="2" data-resposta="c">
+        <h3>Questão 2</h3>
+        <p><strong>Como variam as dimensões ovarianas de acordo com a fase da vida?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Recém-nascidos: 2x1x0,8cm, gravidez: mantêm tamanho, menopausa: 3cm</div>
+            <div class="alternativa" data-alternativa="b">b) Recém-nascidos: 1x0,5x0,3cm, gravidez: triplicam, menopausa: 1,5cm</div>
+            <div class="alternativa" data-alternativa="c">c) Recém-nascidos: 1,3x0,6x0,4cm, gravidez: dobram de tamanho, menopausa: 2cm</div>
+            <div class="alternativa" data-alternativa="d">d) Recém-nascidos: 1,5x0,8x0,5cm, gravidez: quadruplicam, menopausa: 2,5cm</div>
+            <div class="alternativa" data-alternativa="e">e) Recém-nascidos: 0,8x0,4x0,2cm, gravidez: reduzem, menopausa: 1cm</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: c</strong></p>
+            <p><strong>Explicação:</strong> Conforme especificado no material, recém-nascidos apresentam ovários de 1,3x0,6x0,4cm, na gravidez dobram de tamanho, e na menopausa atrofiam para aproximadamente 2cm.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="3" data-resposta="d">
+        <h3>Questão 3</h3>
+        <p><strong>Por que a drenagem venosa ovariana apresenta assimetria anatômica?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Ambas drenam para a veia cava inferior</div>
+            <div class="alternativa" data-alternativa="b">b) Ambas drenam para as veias renais</div>
+            <div class="alternativa" data-alternativa="c">c) Direita drena para veia renal, esquerda para cava inferior</div>
+            <div class="alternativa" data-alternativa="d">d) Direita drena para veia cava inferior, esquerda para veia renal esquerda</div>
+            <div class="alternativa" data-alternativa="e">e) Ambas drenam para veias ilíacas internas</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: d</strong></p>
+            <p><strong>Explicação:</strong> A assimetria na drenagem venosa ovariana ocorre porque a veia ovariana direita drena diretamente para a veia cava inferior, enquanto a esquerda drena para a veia renal esquerda. Esta diferença anatômica tem implicações clínicas, como na formação de varicocele pélvica.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="4" data-resposta="b">
+        <h3>Questão 4</h3>
+        <p><strong>Em que nível vertebral se originam as artérias ovarianas da aorta abdominal?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) L1</div>
+            <div class="alternativa" data-alternativa="b">b) L2</div>
+            <div class="alternativa" data-alternativa="c">c) L3</div>
+            <div class="alternativa" data-alternativa="d">d) L4</div>
+            <div class="alternativa" data-alternativa="e">e) L5</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: b</strong></p>
+            <p><strong>Explicação:</strong> As artérias ovarianas direita e esquerda se originam diretamente da aorta descendente no nível da vértebra L2, conforme especificado no material.</p>
+        </div>
+    </div>
+
+    <!-- QUESTÕES SOBRE TUBAS UTERINAS (3 questões) -->
+
+    <div class="questao" data-questao="5" data-resposta="c">
+        <h3>Questão 5</h3>
+        <p><strong>Qual o comprimento das tubas uterinas e em que região ocorre normalmente a fecundação?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) 8cm - região uterina</div>
+            <div class="alternativa" data-alternativa="b">b) 9cm - istmo</div>
+            <div class="alternativa" data-alternativa="c">c) 10cm - ampola</div>
+            <div class="alternativa" data-alternativa="d">d) 12cm - infundíbulo</div>
+            <div class="alternativa" data-alternativa="e">e) 15cm - fímbrias</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: c</strong></p>
+            <p><strong>Explicação:</strong> As tubas uterinas têm cerca de 10cm de comprimento, e a fecundação ocorre normalmente na ampola, conforme descrito no material sobre as quatro regiões das tubas.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="6" data-resposta="d">
+        <h3>Questão 6</h3>
+        <p><strong>Quais segmentos fornecem fibras sensitivas para a inervação das tubas uterinas?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) T9-T10</div>
+            <div class="alternativa" data-alternativa="b">b) T10-T11</div>
+            <div class="alternativa" data-alternativa="c">c) T12-L1</div>
+            <div class="alternativa" data-alternativa="d">d) T11-T12 e L1</div>
+            <div class="alternativa" data-alternativa="e">e) L1-L2</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: d</strong></p>
+            <p><strong>Explicação:</strong> Segundo o material, as fibras sensitivas das tubas uterinas provêm dos segmentos torácicos 11-12 e segmento lombar 1.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="7" data-resposta="a">
+        <h3>Questão 7</h3>
+        <p><strong>Como as tubas uterinas se fixam ao útero?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Pelo mesossalpinge na borda superior do ligamento largo</div>
+            <div class="alternativa" data-alternativa="b">b) Pelo ligamento redondo</div>
+            <div class="alternativa" data-alternativa="c">c) Pelos ligamentos cardinais</div>
+            <div class="alternativa" data-alternativa="d">d) Pelo ligamento uterossacro</div>
+            <div class="alternativa" data-alternativa="e">e) Diretamente ao miométrio</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: a</strong></p>
+            <p><strong>Explicação:</strong> As tubas uterinas se fixam em toda sua extensão na borda superior do ligamento largo do útero pelo mesossalpinge, conforme descrito no material.</p>
+        </div>
+    </div>
+
+    <!-- QUESTÕES SOBRE ÚTERO E COLO (4 questões) -->
+
+    <div class="questao" data-questao="8" data-resposta="a">
+        <h3>Questão 8</h3>
+        <p><strong>Qual a posição uterina mais comum e suas características?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Anteversoflexão - ângulo de flexão com o colo e ângulo reto com a vagina</div>
+            <div class="alternativa" data-alternativa="b">b) Retroversão - útero voltado posteriormente</div>
+            <div class="alternativa" data-alternativa="c">c) Medioversão - útero em posição central</div>
+            <div class="alternativa" data-alternativa="d">d) Retroflexão - ângulo agudo entre corpo e colo</div>
+            <div class="alternativa" data-alternativa="e">e) Anteversão simples - apenas inclinação anterior</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: a</strong></p>
+            <p><strong>Explicação:</strong> A posição mais comum é a anteversoflexão, caracterizada por um ângulo de flexão com o colo e outro reto (versão) com a vagina, conforme especificado no material.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="9" data-resposta="d">
+        <h3>Questão 9</h3>
+        <p><strong>Quais ligamentos são fundamentais para prevenir o prolapso uterino?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Ligamento largo e redondo</div>
+            <div class="alternativa" data-alternativa="b">b) Ligamento redondo e suspensor ovariano</div>
+            <div class="alternativa" data-alternativa="c">c) Ligamento largo e próprio ovariano</div>
+            <div class="alternativa" data-alternativa="d">d) Ligamentos cardinais e uterossacros</div>
+            <div class="alternativa" data-alternativa="e">e) Ligamento suspensor e próprio ovariano</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: d</strong></p>
+            <p><strong>Explicação:</strong> Os ligamentos cardinais (feixes reforçados de tecido conjuntivo em torno do colo) e uterossacros são fundamentais para a sustentação do colo e do útero, prevenindo prolapsos.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="10" data-resposta="c">
+        <h3>Questão 10</h3>
+        <p><strong>Qual a inervação dupla do útero?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Simpática (S2-S4) e parassimpática (plexo hipogástrico)</div>
+            <div class="alternativa" data-alternativa="b">b) Somática (pudendo) e autonômica (sacral)</div>
+            <div class="alternativa" data-alternativa="c">c) Simpática (plexo hipogástrico) e parassimpática (S2-S4)</div>
+            <div class="alternativa" data-alternativa="d">d) Torácica (T11-T12) e lombar (L1-L2)</div>
+            <div class="alternativa" data-alternativa="e">e) Cervical e torácica</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: c</strong></p>
+            <p><strong>Explicação:</strong> O útero tem inervação complexa, ligada ao sistema nervoso simpático (pelos plexos hipogástrico e ovarianos) e parassimpático (pelos nervos esplâncnicos pélvicos dos 2º-4º nervos sacrais).</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="11" data-resposta="b">
+        <h3>Questão 11</h3>
+        <p><strong>Em que posições do colo uterino se localizam os ramos descendentes da artéria uterina?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) 12h e 6h</div>
+            <div class="alternativa" data-alternativa="b">b) 3h e 9h</div>
+            <div class="alternativa" data-alternativa="c">c) 1h e 7h</div>
+            <div class="alternativa" data-alternativa="d">d) 2h e 8h</div>
+            <div class="alternativa" data-alternativa="e">e) 4h e 10h</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: b</strong></p>
+            <p><strong>Explicação:</strong> A vascularização do colo uterino é feita por ramos descendentes da artéria uterina bilateralmente nas posições de 3 e 9 horas do colo uterino, conforme especificado no material.</p>
+        </div>
+    </div>
+
+    <!-- QUESTÕES SOBRE VAGINA (3 questões) -->
+
+    <div class="questao" data-questao="12" data-resposta="c">
+        <h3>Questão 12</h3>
+        <p><strong>Qual o comprimento da vagina e sua relação angular com o útero?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) 5-7cm, ângulo de 45° com o útero</div>
+            <div class="alternativa" data-alternativa="b">b) 6-8cm, ângulo de 60° com o útero</div>
+            <div class="alternativa" data-alternativa="c">c) 7,5-10cm, ângulo de 90° com o útero</div>
+            <div class="alternativa" data-alternativa="d">d) 8-12cm, ângulo de 120° com o útero</div>
+            <div class="alternativa" data-alternativa="e">e) 10-15cm, ângulo de 180° com o útero</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: c</strong></p>
+            <p><strong>Explicação:</strong> A vagina tem comprimento de 7,5 a 10cm e forma um ângulo de 90° em relação ao útero, conforme descrito no material.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="13" data-resposta="d">
+        <h3>Questão 13</h3>
+        <p><strong>Por que existe diferença de sensibilidade entre os terços da vagina?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Toda vagina é inervada pelo nervo pudendo</div>
+            <div class="alternativa" data-alternativa="b">b) Toda vagina é inervada por ramos sacrais</div>
+            <div class="alternativa" data-alternativa="c">c) Terço superior pelo pudendo, demais por ramos sacrais</div>
+            <div class="alternativa" data-alternativa="d">d) Terço inferior pelo pudendo (sensibilidade), fibras dolorosas por ramos sacrais</div>
+            <div class="alternativa" data-alternativa="e">e) Não há diferença de inervação</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: d</strong></p>
+            <p><strong>Explicação:</strong> A diferença de sensibilidade ocorre porque as fibras sensitivas para o terço inferior da vagina vêm do nervo pudendo, enquanto as fibras dolorosas vêm de ramos do nervo sacral.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="14" data-resposta="b">
+        <h3>Questão 14</h3>
+        <p><strong>Como se distribui a drenagem linfática da vagina por terços?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Superior: inguinais, médio: ilíacos internos, inferior: ilíacos externos</div>
+            <div class="alternativa" data-alternativa="b">b) Superior: ilíacos externos, médio: ilíacos internos e comuns, inferior: inguinais superficiais</div>
+            <div class="alternativa" data-alternativa="c">c) Superior: aórticos, médio: ilíacos externos, inferior: inguinais profundos</div>
+            <div class="alternativa" data-alternativa="d">d) Toda vagina drena para linfonodos ilíacos internos</div>
+            <div class="alternativa" data-alternativa="e">e) Superior: parametriais, médio: obturador, inferior: ilíacos comuns</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: b</strong></p>
+            <p><strong>Explicação:</strong> A drenagem linfática da vagina se distribui por terços: terço superior para linfonodos ilíacos externos, terço médio para ilíacos internos e comuns, e terço inferior para inguinais superficiais.</p>
+        </div>
+    </div>
+
+    <!-- QUESTÕES SOBRE VASCULARIZAÇÃO E DRENAGEM (3 questões) -->
+
+    <div class="questao" data-questao="15" data-resposta="c">
+        <h3>Questão 15</h3>
+        <p><strong>Qual a relevância clínica das anastomoses entre artérias uterinas e ovarianas?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Apenas garantem irrigação durante a menstruação</div>
+            <div class="alternativa" data-alternativa="b">b) Servem apenas para drenagem venosa</div>
+            <div class="alternativa" data-alternativa="c">c) Asseguram irrigação mesmo após ligaduras, como em histerectomias</div>
+            <div class="alternativa" data-alternativa="d">d) Não têm relevância clínica</div>
+            <div class="alternativa" data-alternativa="e">e) Importante apenas durante a gravidez</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: c</strong></p>
+            <p><strong>Explicação:</strong> As anastomoses entre artérias uterinas e ovarianas asseguram irrigação mesmo após ligaduras, como ocorre em histerectomias, sendo fundamental para preservação da função ovariana.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="16" data-resposta="d">
+        <h3>Questão 16</h3>
+        <p><strong>Qual a importância clínica da congestão venosa pélvica?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Não tem relevância clínica</div>
+            <div class="alternativa" data-alternativa="b">b) Causa apenas problemas estéticos</div>
+            <div class="alternativa" data-alternativa="c">c) Relaciona-se apenas com problemas menstruais</div>
+            <div class="alternativa" data-alternativa="d">d) Pode gerar varizes pélvicas e síndrome de congestão pélvica (dor pélvica crônica)</div>
+            <div class="alternativa" data-alternativa="e">e) Afeta apenas a função reprodutiva</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: d</strong></p>
+            <p><strong>Explicação:</strong> A congestão venosa pode gerar varizes pélvicas e está associada à síndrome de congestão pélvica, que é uma causa importante de dor pélvica crônica.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="17" data-resposta="a">
+        <h3>Questão 17</h3>
+        <p><strong>Qual artéria é principal responsável pela irrigação completa da vulva?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Artéria pudenda interna</div>
+            <div class="alternativa" data-alternativa="b">b) Artéria uterina</div>
+            <div class="alternativa" data-alternativa="c">c) Artéria vaginal</div>
+            <div class="alternativa" data-alternativa="d">d) Artéria ovariana</div>
+            <div class="alternativa" data-alternativa="e">e) Artéria ilíaca interna</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: a</strong></p>
+            <p><strong>Explicação:</strong> A artéria pudenda interna é a principal responsável pela irrigação da vulva, incluindo clitóris, pequenos e grandes lábios, bulbos vestibulares e glândulas vestibulares.</p>
+        </div>
+    </div>
+
+    <!-- QUESTÕES SOBRE INERVAÇÃO E MÚSCULOS (3 questões) -->
+
+    <div class="questao" data-questao="18" data-resposta="c">
+        <h3>Questão 18</h3>
+        <p><strong>Quantas terminações nervosas sensitivas possui o clitóris e qual sua relevância funcional?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) 4000 terminações - sensibilidade moderada</div>
+            <div class="alternativa" data-alternativa="b">b) 6000 terminações - sensibilidade alta</div>
+            <div class="alternativa" data-alternativa="c">c) 8000 terminações - estrutura muito sensível, inervada pelo nervo dorsal do clitóris</div>
+            <div class="alternativa" data-alternativa="d">d) 10000 terminações - máxima sensibilidade corporal</div>
+            <div class="alternativa" data-alternativa="e">e) 12000 terminações - sensibilidade extrema</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: c</strong></p>
+            <p><strong>Explicação:</strong> O clitóris é uma estrutura muito sensível, inervada pelo nervo dorsal do clitóris (ramo terminal do nervo pudendo) e contém cerca de 8000 terminações nervosas sensitivas.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="19" data-resposta="a">
+        <h3>Questão 19</h3>
+        <p><strong>Qual músculo perineal é responsável pela ereção clitoridiana?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) Isquiocavernoso</div>
+            <div class="alternativa" data-alternativa="b">b) Bulboesponjoso</div>
+            <div class="alternativa" data-alternativa="c">c) Transverso superficial do períneo</div>
+            <div class="alternativa" data-alternativa="d">d) Levantador do ânus</div>
+            <div class="alternativa" data-alternativa="e">e) Esfíncter externo da uretra</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: a</strong></p>
+            <p><strong>Explicação:</strong> O músculo isquiocavernoso recobre o corpo do clitóris, auxiliando na ereção clitoridiana, conforme especificado no material sobre músculos perineais.</p>
+        </div>
+    </div>
+
+    <div class="questao" data-questao="20" data-resposta="d">
+        <h3>Questão 20</h3>
+        <p><strong>Qual segmento medular fornece inervação parassimpática para o útero e qual sua função?</strong></p>
+        <div class="alternativas">
+            <div class="alternativa" data-alternativa="a">a) T11-T12 - contração uterina</div>
+            <div class="alternativa" data-alternativa="b">b) L1-L2 - sensibilidade uterina</div>
+            <div class="alternativa" data-alternativa="c">c) S1-S2 - inervação motora</div>
+            <div class="alternativa" data-alternativa="d">d) S2-S4 - vasodilatação e secreção vaginal durante excitação sexual</div>
+            <div class="alternativa" data-alternativa="e">e) S5-Co1 - controle esfincteriano</div>
+        </div>
+        <div class="resposta">
+            <p><strong>Resposta correta: d</strong></p>
+            <p><strong>Explicação:</strong> A inervação parassimpática do útero provém dos nervos pélvicos esplâncnicos (S2-S4), que promove vasodilatação e secreção vaginal durante a excitação sexual.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <h2>🎯 Simulado Completo</h2>
+        <p><strong>20 questões baseadas na Anatomia Genital Feminina</strong></p>
+        <p>Prof. Ana Carolina S. Chuery - 5º Semestre</p>
+        <p style="margin-top: 20px; font-size: 0.9em; opacity: 0.8;">
+            Questões elaboradas com base no conteúdo integral da aula<br>
+            Distribuição: 4 Ovários | 3 Tubas | 4 Útero/Colo | 3 Vagina | 3 Vascularização | 3 Inervação/Músculos
+        </p>
+    </div>
+
+    <script>
+        let acertos = 0;
+        let totalRespondidas = 0;
+
+        // Adicionar event listeners para todas as alternativas
+        document.querySelectorAll('.alternativa').forEach(alternativa => {
+            alternativa.addEventListener('click', function() {
+                const questao = this.closest('.questao');
+                const respostaCorreta = questao.getAttribute('data-resposta');
+                const alternativaEscolhida = this.getAttribute('data-alternativa');
+                const todasAlternativas = questao.querySelectorAll('.alternativa');
+                const divResposta = questao.querySelector('.resposta');
+
+                // Verificar se a questão já foi respondida
+                if (questao.classList.contains('disabled')) {
+                    return;
+                }
+
+                // Desabilitar todas as alternativas desta questão
+                todasAlternativas.forEach(alt => {
+                    alt.style.pointerEvents = 'none';
+                });
+                questao.classList.add('disabled');
+
+                // Marcar a alternativa correta e incorretas
+                todasAlternativas.forEach(alt => {
+                    const letra = alt.getAttribute('data-alternativa');
+                    if (letra === respostaCorreta) {
+                        alt.classList.add('correta');
+                    } else if (letra === alternativaEscolhida && letra !== respostaCorreta) {
+                        alt.classList.add('incorreta');
+                    }
+                });
+
+                // Verificar se acertou
+                if (alternativaEscolhida === respostaCorreta) {
+                    acertos++;
+                }
+
+                totalRespondidas++;
+
+                // Mostrar resposta
+                setTimeout(() => {
+                    divResposta.classList.add('mostrar');
+                }, 300);
+
+                // Atualizar estatísticas
+                atualizarEstatisticas();
+            });
+        });
+
+        function atualizarEstatisticas() {
+            document.getElementById('acertos').textContent = `Acertos: ${acertos}`;
+            document.getElementById('total').textContent = `Total: ${totalRespondidas}/20`;
+            const percentual = totalRespondidas > 0 ? Math.round((acertos / totalRespondidas) * 100) : 0;
+            document.getElementById('percentual').textContent = `${percentual}%`;
+
+            // Mudar cor baseado na performance
+            const resultadoDiv = document.querySelector('.resultado-final');
+            if (percentual >= 70) {
+                resultadoDiv.style.borderLeftColor = '#28a745';
+            } else if (percentual >= 50) {
+                resultadoDiv.style.borderLeftColor = '#ffc107';
+            } else if (totalRespondidas > 5) {
+                resultadoDiv.style.borderLeftColor = '#dc3545';
+            }
+        }
+    </script>
+
+</body>
+</html>
